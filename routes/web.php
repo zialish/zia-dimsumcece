@@ -10,6 +10,7 @@ use App\Http\Controllers\UserController;
 use App\Models\Review;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Route;
+use App\Http\Controllers\ForgotPasswordController;
 
 Route::get('/', function () {
     $products = DB::table('products')
@@ -32,13 +33,29 @@ Route::get('/', function () {
 
 Route::get('/admin', function () {
     return view('admin.dashboard');
-});
+})->middleware(['auth', 'role:Admin']);
 
 Route::view('/auth', 'guest.login')->name('login');
 Route::view('/register', 'guest.register')->name('register');
 
+Route::view('/forgot-password', 'guest.forgot-password')
+    ->name('password.request');
+
+Route::post('/forgot-password', [ForgotPasswordController::class, 'sendResetLink'])
+    ->name('password.email');
+
+Route::view('/reset-password', 'guest.reset-password')
+    ->name('password.reset');
+
+Route::post('/reset-password', [ForgotPasswordController::class, 'resetPassword'])
+    ->name('password.update');
+
 Route::post('/auth', [AuthController::class, 'login'])
     ->name('login.process');
+
+Route::post('/logout', [AuthController::class, 'logout'])
+    ->name('logout')
+    ->middleware('auth');
 
 Route::post('/register', [AuthController::class, 'register'])
     ->name('register.process');

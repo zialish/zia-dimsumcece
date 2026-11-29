@@ -1,25 +1,38 @@
 <?php
-
 namespace App\Http\Controllers;
 
-use Illuminate\Http\Request;
 use App\Models\User;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Hash;
 
 class AuthController extends Controller
 {
     public function login(Request $request)
     {
-        $request->validate([
-            'email' => 'required|email',
+        $credentials = $request->validate([
+            'email'    => 'required|email',
             'password' => 'required',
         ]);
 
-        $user = User::where('email', $request->email)->first();
+        if (Auth::attempt($credentials)) {
+            $request->session()->regenerate();
 
-        if ($user && Hash::check($request->password, $user->password)) {
-            return redirect('/admin')
-                ->with('success', 'Login berhasil!');
+            $user = Auth::user();
+
+            if ($user->role === 'Admin') {
+                return redirect('/admin')
+                    ->with('success', 'Login berhasil!');
+            }
+
+            if ($user->role === 'Pelanggan') {
+                return redirect('/')
+                    ->with('success', 'Login berhasil!');
+            }
+
+            Auth::logout();
+
+            return back()->with('error', 'Role tidak dikenali.');
         }
 
         return back()
@@ -30,18 +43,30 @@ class AuthController extends Controller
     public function register(Request $request)
     {
         $request->validate([
-            'name' => 'required|string|max:255',
-            'email' => 'required|email|unique:users,email',
+            'name'     => 'required|string|max:255',
+            'email'    => 'required|email|unique:users,email',
             'password' => 'required|min:8|confirmed',
         ]);
 
         User::create([
-            'name' => $request->name,
-            'email' => $request->email,
+            'name'     => $request->name,
+            'email'    => $request->email,
             'password' => Hash::make($request->password),
+            'role'     => 'Pelanggan',
         ]);
 
         return redirect('/auth')
             ->with('success', 'Registrasi berhasil! Silakan login.');
+    }
+
+    public function logout(Request $request)
+    {
+        Auth::logout();
+
+        $request->session()->invalidate();
+        $request->session()->regenerateToken();
+
+        return redirect('/auth')
+            ->with('success', 'Berhasil logout.');
     }
 }

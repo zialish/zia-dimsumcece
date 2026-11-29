@@ -72,9 +72,37 @@
                             Ulasan
                         </a>
                     </li>
-                    <li class="nav-item">
-                        <a class="btn btn-warning px-4" href="#login">Login</a>
-                    </li>
+                    @if (Auth::check())
+                        <li class="nav-item dropdown">
+                            <a class="btn btn-warning px-4 dropdown-toggle" href="#" role="button"
+                                data-bs-toggle="dropdown" aria-expanded="false">
+                                {{ Auth::user()->name }}
+                            </a>
+
+                            <ul class="dropdown-menu dropdown-menu-end">
+                                <li>
+                                    <span class="dropdown-item-text">
+                                        Role: {{ Auth::user()->role }}
+                                    </span>
+                                </li>
+                                <li>
+                                    <hr class="dropdown-divider">
+                                </li>
+                                <li>
+                                    <form action="{{ route('logout') }}" method="POST">
+                                        @csrf
+                                        <button type="submit" class="dropdown-item text-danger">
+                                            Logout
+                                        </button>
+                                    </form>
+                                </li>
+                            </ul>
+                        </li>
+                    @else
+                        <li class="nav-item">
+                            <a class="btn btn-warning px-4" href="{{ url('/auth') }}">Login</a>
+                        </li>
+                    @endif
                 </ul>
             </div>
         </div>

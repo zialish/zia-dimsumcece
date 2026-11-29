@@ -45,6 +45,12 @@
                         <input type="password" name="password" id="password" class="form-control" required>
                     </div>
 
+                    <div class="text-end mb-4">
+                        <a href="{{ route('password.request') }}" class="text-decoration-none">
+                            Lupa Password?
+                        </a>
+                    </div>
+
                     <button type="submit" class="btn btn-warning w-100">
                         Login
                     </button>
