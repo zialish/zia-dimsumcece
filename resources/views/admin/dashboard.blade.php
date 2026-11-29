@@ -341,10 +341,10 @@
                             <!--begin::User Image-->
                             <li class="user-header text-bg-primary">
                                 <img src="./assets/img/user2-160x160.jpg" class="rounded-circle shadow"
-                                    alt="Alexander Pierce" />
+                                    alt="{{ Auth::user()->name }}" />
                                 <p>
-                                    Alexander Pierce - Web Developer
-                                    <small>Member since Nov. 2023</small>
+                                    {{ Auth::user()->name }}
+                                    <small>Role: {{ Auth::user()->role }}</small>
                                 </p>
                             </li>
                             <!--end::User Image-->
@@ -368,7 +368,12 @@
                             <!--begin::Menu Footer-->
                             <li class="user-footer">
                                 <a href="#" class="btn btn-outline-secondary">Profile</a>
-                                <a href="#" class="btn btn-outline-danger float-end">Sign out</a>
+                                <form action="{{ route('logout') }}" method="POST" class="d-inline">
+                                    @csrf
+                                    <button type="submit" class="btn btn-outline-danger float-end">
+                                        Sign out
+                                    </button>
+                                </form>
                             </li>
                             <!--end::Menu Footer-->
                         </ul>
@@ -417,7 +422,7 @@
                     <ul class="nav sidebar-menu flex-column" data-lte-toggle="treeview" data-accordion="false"
                         id="navigation">
                         <li class="nav-item menu-open">
-                           <a href="#" class="nav-link" style="color: #c2c7d0;">
+                            <a href="#" class="nav-link" style="color: #c2c7d0;">
                                 <i class="nav-icon bi bi-speedometer"></i>
                                 <p>
                                     Dashboard
