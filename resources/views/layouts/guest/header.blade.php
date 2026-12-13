@@ -27,7 +27,7 @@
                         <a class="nav-link" href="#kontak">Kontak</a>
                     </li>
                     <li class="nav-item">
-                        <a class="nav-link" href="#keranjang">Keranjang</a>
+                        <a class="nav-link" href="{{ route('cart.index') }}">Keranjang</a>
                     </li>
                     @if (Auth::check())
                         <li class="nav-item dropdown">

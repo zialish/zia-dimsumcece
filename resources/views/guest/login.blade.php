@@ -56,6 +56,47 @@
                     </button>
                 </form>
 
+
+                <div class="mt-3">
+                    <a href="{{ route('google.redirect') }}" class="google-login-btn">
+                        <img src="https://www.gstatic.com/firebasejs/ui/2.0.0/images/auth/google.svg" alt="Google"
+                            width="20" height="20">
+                        <span>Login with Google</span>
+                    </a>
+                </div>
+
+                <style>
+                    .google-login-btn {
+                        display: flex;
+                        align-items: center;
+                        justify-content: center;
+                        gap: 12px;
+                        width: 100%;
+                        min-height: 52px;
+                        background-color: #fff;
+                        border: 1px solid #dadce0;
+                        border-radius: 6px;
+                        color: #3c4043;
+                        font-size: 16px;
+                        font-weight: 500;
+                        text-decoration: none;
+                        transition: background-color .2s ease;
+                    }
+
+                    .google-login-btn:hover {
+                        background-color: #f8f9fa;
+                        color: #3c4043;
+                        border-color: #dadce0;
+                    }
+
+                    .google-login-btn:focus,
+                    .google-login-btn:active {
+                        background-color: #fff;
+                        color: #3c4043;
+                        box-shadow: 0 0 0 2px rgba(66, 133, 244, .2);
+                    }
+                </style>
+
                 <p class="text-center mt-4 mb-0">
                     Belum punya akun?
                     <a href="{{ route('register') }}">Daftar di sini</a>

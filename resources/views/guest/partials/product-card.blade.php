@@ -1,4 +1,3 @@
-
 <div class="col-12 col-sm-6 col-lg-4 col-xl-3">
     <div class="card h-100 rounded-4 border shadow-sm overflow-hidden">
         @if ($product->image)
@@ -35,6 +34,22 @@
                     {{ $product->stock > 0 ? 'Tersedia' : 'Stok Habis' }}
                 </span>
             </div>
+
+            @if ($product->stock > 0)
+                <form action="{{ route('cart.store') }}" method="POST" class="mt-3">
+                    @csrf
+                    <input type="hidden" name="product_id" value="{{ $product->product_id }}">
+
+                    <button type="submit" class="btn btn-warning w-100 rounded-pill">
+                        <i class="fas fa-shopping-cart me-2"></i>
+                        Tambah ke Keranjang
+                    </button>
+                </form>
+            @else
+                <button type="button" class="btn btn-secondary w-100 rounded-pill mt-3" disabled>
+                    Stok Habis
+                </button>
+            @endif
         </div>
     </div>
 </div>
