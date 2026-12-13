@@ -11,6 +11,8 @@ use App\Models\Review;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\ForgotPasswordController;
+use App\Http\Controllers\CartController;
+use App\Http\Controllers\CheckoutController;
 
 Route::get('/', function () {
     $products = DB::table('products')
@@ -36,6 +38,14 @@ Route::get('/admin', function () {
 })->middleware(['auth', 'role:Admin']);
 
 Route::view('/auth', 'guest.login')->name('login');
+
+// Login dengan Google
+Route::get('/auth/google', [AuthController::class, 'redirectToGoogle'])
+    ->name('google.redirect');
+
+Route::get('/auth/google/callback', [AuthController::class, 'handleGoogleCallback'])
+    ->name('google.callback');
+
 Route::view('/register', 'guest.register')->name('register');
 
 Route::view('/forgot-password', 'guest.forgot-password')
@@ -90,3 +100,24 @@ Route::put('/admin/balasan-ulasan/{id}', [ReviewReplyController::class, 'update'
 
 Route::delete('/admin/balasan-ulasan/{id}', [ReviewReplyController::class, 'destroy'])
     ->name('review-replies.destroy');
+
+// Keranjang Belanja
+Route::get('/keranjang', [CartController::class, 'index'])
+    ->name('cart.index');
+
+Route::post('/keranjang/tambah', [CartController::class, 'store'])
+    ->name('cart.store');
+
+Route::put('/keranjang/{id}', [CartController::class, 'update'])
+    ->name('cart.update');
+
+Route::delete('/keranjang/{id}', [CartController::class, 'destroy'])
+    ->name('cart.destroy');
+
+// Checkout
+Route::get('/checkout', [CheckoutController::class, 'index'])
+    ->middleware('auth')
+    ->name('checkout.index');
+Route::post('/checkout', [CheckoutController::class, 'store'])
+    ->middleware('auth')
+    ->name('checkout.store');
