@@ -6,7 +6,7 @@
     <div class="container-fluid">
         <div class="mb-4">
             <h1 class="fs-3">Tambah Produk</h1>
-            <p class="text-secondary">Masukkan informasi produk baru.</p>
+            <p class="text-secondary">Masukkan informasi produk baru beserta foto produk.</p>
         </div>
 
         @if ($errors->any())
@@ -69,48 +69,53 @@
                     </div>
 
                     <div class="mb-3">
-                        <label for="image" class="form-label">Foto Produk</label>
-                        <input type="file" name="image" id="image"
-                            class="form-control @error('image') is-invalid @enderror"
+                        <label for="images" class="form-label">Foto Produk (Multiple File Upload)</label>
+                        <input type="file" name="images[]" id="images" multiple
+                            class="form-control @error('images') is-invalid @enderror @error('images.*') is-invalid @enderror"
                             accept="image/jpeg,image/png,image/webp">
-                        @error('image')
+                        @error('images')
                             <div class="invalid-feedback">{{ $message }}</div>
                         @enderror
-                        <small class="text-secondary">Format JPG, JPEG, PNG, atau WEBP. Maksimal 5 MB.</small>
+                        @error('images.*')
+                            <div class="invalid-feedback">{{ $message }}</div>
+                        @enderror
+                        <small class="text-secondary">
+                            Kamu dapat memilih beberapa gambar sekaligus (maksimal 10 gambar). Format JPG, JPEG, PNG, atau WEBP, maksimal 5 MB per gambar.
+                        </small>
                     </div>
 
-                    <div class="mb-3">
-                        <label for="price" class="form-label">Harga (Rp)</label>
-                        <input type="number" name="price" id="price" min="0" step="0.01"
-                            class="form-control @error('price') is-invalid @enderror" value="{{ old('price') }}" required>
-                        @error('price')
-                            <div class="invalid-feedback">{{ $message }}</div>
-                        @enderror
-                    </div>
+                    <div class="row">
+                        <div class="col-md-4 mb-3">
+                            <label for="price" class="form-label">Harga (Rp)</label>
+                            <input type="number" name="price" id="price" min="0" step="0.01"
+                                class="form-control @error('price') is-invalid @enderror" value="{{ old('price') }}" required>
+                            @error('price')
+                                <div class="invalid-feedback">{{ $message }}</div>
+                            @enderror
+                        </div>
 
-                    <div class="mb-3">
-                        <label for="stock" class="form-label">Stok</label>
-                        <input type="number" name="stock" id="stock" min="0"
-                            class="form-control @error('stock') is-invalid @enderror" value="{{ old('stock', 0) }}"
-                            required>
-                        @error('stock')
-                            <div class="invalid-feedback">{{ $message }}</div>
-                        @enderror
-                    </div>
+                        <div class="col-md-4 mb-3">
+                            <label for="stock" class="form-label">Stok</label>
+                            <input type="number" name="stock" id="stock" min="0"
+                                class="form-control @error('stock') is-invalid @enderror" value="{{ old('stock', 0) }}"
+                                required>
+                            @error('stock')
+                                <div class="invalid-feedback">{{ $message }}</div>
+                            @enderror
+                        </div>
 
-                    <div class="mb-3">
-                        <label for="status" class="form-label">Status</label>
-                        <select name="status" id="status" class="form-select @error('status') is-invalid @enderror"
-                            required>
-                            <option value="">Pilih status</option>
-                            <option value="Available" {{ old('status') == 'Available' ? 'selected' : '' }}>Available
-                            </option>
-                            <option value="Unavailable" {{ old('status') == 'Unavailable' ? 'selected' : '' }}>Unavailable
-                            </option>
-                        </select>
-                        @error('status')
-                            <div class="invalid-feedback">{{ $message }}</div>
-                        @enderror
+                        <div class="col-md-4 mb-3">
+                            <label for="status" class="form-label">Status</label>
+                            <select name="status" id="status" class="form-select @error('status') is-invalid @enderror"
+                                required>
+                                <option value="">Pilih status</option>
+                                <option value="Available" {{ old('status', 'Available') == 'Available' ? 'selected' : '' }}>Available</option>
+                                <option value="Unavailable" {{ old('status') == 'Unavailable' ? 'selected' : '' }}>Unavailable</option>
+                            </select>
+                            @error('status')
+                                <div class="invalid-feedback">{{ $message }}</div>
+                            @enderror
+                        </div>
                     </div>
                 </div>
 
