@@ -1,13 +1,13 @@
 @extends('layouts.admin.app')
 
-@section('title', 'Data User | Dimsum Cece')
+@section('title', 'Data Pengguna | Dimsum Cece')
 
 @section('content')
 <div class="container-fluid">
-    <div class="d-flex justify-content-between align-items-center mb-4">
+    <div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4">
         <div>
-            <h1 class="fs-3">Data User</h1>
-            <p class="text-secondary mb-0">Kelola pengguna Dimsum Cece</p>
+            <h1 class="fs-3 mb-1">Data Pengguna (User)</h1>
+            <p class="text-secondary mb-0">Kelola akun pengguna dan hak akses Dimsum Cece.</p>
         </div>
 
         <a href="{{ route('users.create') }}" class="btn btn-primary">
@@ -41,6 +41,8 @@
                         <th>No.</th>
                         <th>Nama</th>
                         <th>Email</th>
+                        <th>Role</th>
+                        <th>Pesanan</th>
                         <th>Dibuat</th>
                         <th>Aksi</th>
                     </tr>
@@ -49,30 +51,59 @@
                     @forelse ($users as $user)
                         <tr>
                             <td>{{ $loop->iteration }}</td>
-                            <td>{{ $user->name }}</td>
-                            <td>{{ $user->email }}</td>
-                            <td>{{ $user->created_at?->format('d/m/Y') }}</td>
                             <td>
-                                <a href="{{ route('users.edit', $user->id) }}"
-                                   class="btn btn-warning btn-sm">
-                                    <i class="bi bi-pencil"></i> Edit
+                                <div class="d-flex align-items-center gap-2">
+                                    @if ($user->profile_photo_url)
+                                        <img src="{{ $user->profile_photo_url }}" alt="{{ $user->name }}"
+                                             class="rounded-circle" style="width: 32px; height: 32px; object-fit: cover;">
+                                    @endif
+                                    <span class="fw-semibold">{{ $user->name }}</span>
+                                </div>
+                            </td>
+                            <td>{{ $user->email }}</td>
+                            <td>
+                                @if ($user->isAdmin())
+                                    <span class="badge text-bg-danger">Admin</span>
+                                @elseif ($user->isPelanggan())
+                                    <span class="badge text-bg-success">Pelanggan</span>
+                                @else
+                                    <span class="badge text-bg-secondary">{{ $user->role ?: 'Belum diatur' }}</span>
+                                @endif
+                            </td>
+                            <td>{{ $user->orders_count }}</td>
+                            <td>{{ $user->created_at?->format('d/m/Y') }}</td>
+                            <td class="text-nowrap">
+                                <a href="{{ route('users.show', $user->id) }}"
+                                   class="btn btn-info btn-sm text-white">
+                                    <i class="bi bi-eye"></i> Detail
                                 </a>
 
-                                <form action="{{ route('users.destroy', $user->id) }}"
-                                      method="POST" class="d-inline"
-                                      onsubmit="return confirm('Yakin ingin menghapus user ini?')">
-                                    @csrf
-                                    @method('DELETE')
+                                @if (! $user->isAdmin() || $user->id === Auth::id())
+                                    <a href="{{ route('users.edit', $user->id) }}"
+                                       class="btn btn-warning btn-sm">
+                                        <i class="bi bi-pencil"></i> Edit
+                                    </a>
+                                @endif
 
-                                    <button type="submit" class="btn btn-danger btn-sm">
-                                        <i class="bi bi-trash"></i> Hapus
-                                    </button>
-                                </form>
+                                @if (! $user->isAdmin() && $user->id !== Auth::id())
+                                    <form action="{{ route('users.destroy', $user->id) }}"
+                                          method="POST" class="d-inline"
+                                          onsubmit="return confirm('Yakin ingin menghapus user ini?')">
+                                        @csrf
+                                        @method('DELETE')
+
+                                        <button type="submit" class="btn btn-danger btn-sm">
+                                            <i class="bi bi-trash"></i> Hapus
+                                        </button>
+                                    </form>
+                                @else
+                                    <span class="badge text-bg-light border">Akun Dilindungi</span>
+                                @endif
                             </td>
                         </tr>
                     @empty
                         <tr>
-                            <td colspan="5" class="text-center text-secondary">
+                            <td colspan="7" class="text-center text-secondary py-4">
                                 Belum ada data user.
                             </td>
                         </tr>

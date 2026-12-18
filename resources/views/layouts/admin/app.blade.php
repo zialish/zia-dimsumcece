@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="id">
 
 <head>
     {{-- Start CSS --}}
@@ -26,7 +26,7 @@
         </main>
         {{-- End main content --}}
 
-        {{-- Start  Footer --}}
+        {{-- Start Footer --}}
         @include('layouts.admin.footer')
         {{-- End footer --}}
 
@@ -34,6 +34,7 @@
 
     {{-- Start JS --}}
     @include('layouts.admin.js')
+    @stack('scripts')
     {{-- End JS --}}
 </body>
 

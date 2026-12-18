@@ -3,77 +3,99 @@
 namespace App\Http\Controllers;
 
 use App\Models\Category;
+use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Validation\Rule;
+use Illuminate\View\View;
 
 class CategoryController extends Controller
 {
-    public function index()
+    public function index(): View
     {
-        $categories = Category::all();
+        $categories = Category::withCount('products')->orderBy('category_name')->get();
 
         return view('admin.categories.index', compact('categories'));
     }
 
-    public function create()
+    public function create(): View
     {
         return view('admin.categories.create');
     }
 
-    public function store(Request $request)
+    public function store(Request $request): RedirectResponse
     {
-        $request->validate([
-            'category_name' => 'required|string|max:255',
-            'description' => 'nullable|string',
-            'status' => 'required|in:Active,Inactive',
+        $validated = $request->validate([
+            'category_name' => 'required|string|max:255|unique:categories,category_name',
+            'description'   => 'nullable|string',
+            'status'        => 'required|in:Active,Inactive',
+        ], [
+            'category_name.required' => 'Nama kategori wajib diisi.',
+            'category_name.unique'   => 'Nama kategori sudah ada.',
+            'status.required'        => 'Status kategori wajib dipilih.',
         ]);
 
-        Category::create($request->only([
-            'category_name',
-            'description',
-            'status',
-        ]));
+        Category::create([
+            'category_name' => trim($validated['category_name']),
+            'description'   => $validated['description'] ?? null,
+            'status'        => $validated['status'],
+        ]);
 
         return redirect()->route('categories.index')
             ->with('success', 'Kategori berhasil ditambahkan!');
     }
 
-    public function show(string $id)
+    public function show(string $id): View
     {
-        $category = Category::findOrFail($id);
+        $category = Category::with('products')->findOrFail($id);
 
         return view('admin.categories.show', compact('category'));
     }
 
-    public function edit(string $id)
+    public function edit(string $id): View
     {
         $category = Category::findOrFail($id);
 
         return view('admin.categories.edit', compact('category'));
     }
 
-    public function update(Request $request, string $id)
+    public function update(Request $request, string $id): RedirectResponse
     {
-        $request->validate([
-            'category_name' => 'required|string|max:255',
-            'description' => 'nullable|string',
-            'status' => 'required|in:Active,Inactive',
-        ]);
-
         $category = Category::findOrFail($id);
 
-        $category->update($request->only([
-            'category_name',
-            'description',
-            'status',
-        ]));
+        $validated = $request->validate([
+            'category_name' => [
+                'required',
+                'string',
+                'max:255',
+                Rule::unique('categories', 'category_name')->ignore($category->category_id, 'category_id'),
+            ],
+            'description' => 'nullable|string',
+            'status'      => 'required|in:Active,Inactive',
+        ], [
+            'category_name.required' => 'Nama kategori wajib diisi.',
+            'category_name.unique'   => 'Nama kategori sudah digunakan.',
+            'status.required'        => 'Status kategori wajib dipilih.',
+        ]);
+
+        $category->update([
+            'category_name' => trim($validated['category_name']),
+            'description'   => $validated['description'] ?? null,
+            'status'        => $validated['status'],
+        ]);
 
         return redirect()->route('categories.index')
             ->with('success', 'Kategori berhasil diperbarui!');
     }
 
-    public function destroy(string $id)
+    public function destroy(string $id): RedirectResponse
     {
-        $category = Category::findOrFail($id);
+        $category = Category::withCount('products')->findOrFail($id);
+
+        if ($category->products_count > 0) {
+            return redirect()->route('categories.index')
+                ->with('error', 'Kategori tidak dapat dihapus karena masih digunakan oleh ' . $category->products_count . ' produk.');
+        }
+
         $category->delete();
 
         return redirect()->route('categories.index')

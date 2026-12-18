@@ -12,6 +12,7 @@ class Review extends Model
 
     protected $fillable = [
         'product_id',
+        'user_id',
         'customer_name',
         'rating',
         'comment',
@@ -24,6 +25,11 @@ class Review extends Model
             'product_id',
             'product_id'
         );
+    }
+
+    public function user(): BelongsTo
+    {
+        return $this->belongsTo(User::class, 'user_id');
     }
 
     public function reply(): HasOne

@@ -117,13 +117,13 @@
                         <div class="mb-3">
                             <label class="form-label">Nomor HP</label>
                             <input type="text" name="phone" class="form-control" placeholder="Masukkan nomor HP"
-                                value="{{ old('phone') }}" required>
+                                value="{{ old('phone', Auth::user()->phone) }}" required>
                         </div>
 
                         <div class="mb-4">
                             <label class="form-label">Alamat Pengiriman</label>
                             <textarea name="delivery_address" class="form-control" rows="4" placeholder="Masukkan alamat lengkap pengiriman"
-                                required>{{ old('delivery_address') }}</textarea>
+                                required>{{ old('delivery_address', Auth::user()->address) }}</textarea>
                         </div>
 
                         <button type="submit" class="btn btn-warning w-100 rounded-pill">

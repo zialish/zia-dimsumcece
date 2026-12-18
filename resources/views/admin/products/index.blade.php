@@ -4,10 +4,10 @@
 
 @section('content')
     <div class="container-fluid">
-        <div class="d-flex justify-content-between align-items-center mb-4">
+        <div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4">
             <div>
-                <h1 class="fs-3">Data Produk</h1>
-                <p class="text-secondary mb-0">Kelola produk Dimsum Cece</p>
+                <h1 class="fs-3 mb-1">Data Produk</h1>
+                <p class="text-secondary mb-0">Kelola produk dan galeri foto Dimsum Cece</p>
             </div>
 
             <a href="{{ route('products.create') }}" class="btn btn-primary">
@@ -51,21 +51,32 @@
                     </thead>
                     <tbody>
                         @forelse ($products as $product)
+                            @php
+                                $gallery = $product->gallery_images;
+                                $primary = $gallery->first();
+                            @endphp
                             <tr>
                                 <td>{{ $loop->iteration }}</td>
                                 <td>
-                                    @if ($product->image)
-                                        <img src="{{ asset('storage/' . $product->image) }}"
-                                            alt="{{ $product->product_name }}" width="70" height="70"
-                                            style="object-fit: cover; border-radius: 8px;">
+                                    @if ($primary)
+                                        <div class="position-relative d-inline-block">
+                                            <img src="{{ asset('storage/' . $primary) }}"
+                                                alt="{{ $product->product_name }}" width="70" height="70"
+                                                style="object-fit: cover; border-radius: 8px;">
+                                            @if ($gallery->count() > 1)
+                                                <span class="badge text-bg-dark position-absolute bottom-0 end-0">
+                                                    +{{ $gallery->count() - 1 }}
+                                                </span>
+                                            @endif
+                                        </div>
                                     @else
                                         <span class="text-secondary">Belum ada foto</span>
                                     @endif
                                 </td>
-                                <td>{{ $product->product_name }}</td>
-                                <td>{{ $product->category_name ?? '-' }}</td>
-                                <td>{{ $product->description ?? '-' }}</td>
-                                <td>Rp {{ number_format($product->price, 0, ',', '.') }}</td>
+                                <td class="fw-semibold">{{ $product->product_name }}</td>
+                                <td>{{ $product->category->category_name ?? '-' }}</td>
+                                <td>{{ \Illuminate\Support\Str::limit($product->description ?? '-', 60) }}</td>
+                                <td class="text-nowrap">Rp {{ number_format($product->price, 0, ',', '.') }}</td>
                                 <td>{{ $product->stock }}</td>
                                 <td>
                                     <span
@@ -73,7 +84,7 @@
                                         {{ $product->status }}
                                     </span>
                                 </td>
-                                <td>
+                                <td class="text-nowrap">
                                     <a href="{{ route('products.edit', $product->product_id) }}"
                                         class="btn btn-warning btn-sm">
                                         <i class="bi bi-pencil"></i> Edit
@@ -91,7 +102,7 @@
                             </tr>
                         @empty
                             <tr>
-                                <td colspan="9" class="text-center text-secondary">
+                                <td colspan="9" class="text-center text-secondary py-4">
                                     Belum ada data produk.
                                 </td>
                             </tr>

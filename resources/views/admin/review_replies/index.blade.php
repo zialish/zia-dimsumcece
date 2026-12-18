@@ -1,9 +1,18 @@
 @extends('layouts.admin.app')
 
+@section('title', 'Balasan Ulasan | Dimsum Cece')
+
 @section('content')
-<div class="container py-4">
-    <h2>Balasan Ulasan Pelanggan</h2>
-    <p class="text-muted">Kelola ulasan pelanggan Dimsum Cece.</p>
+<div class="container-fluid">
+    <div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4">
+        <div>
+            <h1 class="fs-3 mb-1">Balasan Ulasan Pelanggan</h1>
+            <p class="text-secondary mb-0">Kelola balasan Admin terhadap ulasan pelanggan Dimsum Cece.</p>
+        </div>
+        <a href="{{ route('reviews.index') }}" class="btn btn-outline-secondary">
+            <i class="bi bi-star me-1"></i> Lihat Daftar Ulasan
+        </a>
+    </div>
 
     @if (session('success'))
         <div class="alert alert-success">

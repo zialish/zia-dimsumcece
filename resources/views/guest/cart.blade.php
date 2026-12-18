@@ -184,14 +184,30 @@
         </div>
 
         @if (session('success'))
-            <div class="alert alert-success rounded-3">
+            <div class="alert alert-success alert-dismissible fade show rounded-3" role="alert">
                 {{ session('success') }}
+                <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Tutup"></button>
             </div>
         @endif
 
         @if (session('error'))
-            <div class="alert alert-danger rounded-3">
+            <div class="alert alert-danger alert-dismissible fade show rounded-3" role="alert">
                 {{ session('error') }}
+                <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Tutup"></button>
+            </div>
+        @endif
+
+        @if ($errors->any())
+            <div class="alert alert-danger rounded-3">
+                @foreach ($errors->all() as $error)
+                    <div>{{ $error }}</div>
+                @endforeach
+            </div>
+        @endif
+
+        @if ($hasUnavailableItem)
+            <div class="alert alert-warning rounded-3">
+                Ada produk di keranjang yang sedang tidak tersedia atau melebihi stok. Harap perbarui jumlah atau hapus produk tersebut sebelum checkout.
             </div>
         @endif
 
@@ -206,7 +222,7 @@
                     Yuk, pilih dimsum favoritmu!
                 </p>
 
-                <a href="{{ url('/') }}" class="btn-continue">
+                <a href="{{ url('/#menu') }}" class="btn-continue">
                     Mulai Belanja
                 </a>
             </div>
@@ -233,11 +249,22 @@
 
                                 <tbody>
                                     @foreach ($products as $product)
+                                        @php
+                                            $qty = $cart[$product->product_id] ?? 0;
+                                            $isAvailable = $product->status === 'Available' && $product->stock >= 1;
+                                        @endphp
                                         <tr>
                                             <td>
                                                 <div class="product-name">
                                                     {{ $product->product_name }}
                                                 </div>
+                                                @if (! $isAvailable)
+                                                    <span class="badge bg-danger mt-1">Tidak Tersedia</span>
+                                                @elseif ($qty > $product->stock)
+                                                    <span class="badge bg-warning text-dark mt-1">Stok tersisa {{ $product->stock }}</span>
+                                                @else
+                                                    <small class="text-secondary">Stok: {{ $product->stock }}</small>
+                                                @endif
                                             </td>
 
                                             <td class="product-price">
@@ -252,10 +279,12 @@
                                                     @method('PUT')
 
                                                     <input type="number" name="quantity"
-                                                        value="{{ $cart[$product->product_id] }}" min="1"
-                                                        max="{{ $product->stock }}" class="quantity-input" required>
+                                                        value="{{ $qty }}" min="1"
+                                                        max="{{ max(1, $product->stock) }}" class="quantity-input"
+                                                        {{ ! $isAvailable ? 'disabled' : '' }} required>
 
-                                                    <button type="submit" class="btn btn-sm btn-update">
+                                                    <button type="submit" class="btn btn-sm btn-update"
+                                                        {{ ! $isAvailable ? 'disabled' : '' }}>
                                                         Update
                                                     </button>
 
@@ -264,7 +293,7 @@
 
                                             <td class="product-price">
                                                 <span class="total-price">
-                                                    Rp{{ number_format($product->price * $cart[$product->product_id], 0, ',', '.') }}
+                                                    Rp{{ number_format($product->price * $qty, 0, ',', '.') }}
                                                 </span>
                                             </td>
 
@@ -290,7 +319,7 @@
                         </div>
                     </div>
 
-                    <a href="{{ url('/') }}" class="btn-continue mt-3">
+                    <a href="{{ url('/#menu') }}" class="btn-continue mt-3">
                         ← Lanjut Belanja
                     </a>
 
@@ -337,9 +366,15 @@
                             </span>
                         </div>
 
-                        <a href="{{ route('checkout.index') }}" class="btn-checkout">
-                            Checkout
-                        </a>
+                        @if ($hasUnavailableItem)
+                            <button type="button" class="btn btn-secondary w-100 rounded-pill py-3 fw-bold" disabled>
+                                Periksa Item Keranjang
+                            </button>
+                        @else
+                            <a href="{{ route('checkout.index') }}" class="btn-checkout">
+                                Checkout
+                            </a>
+                        @endif
 
                         <small class="text-secondary d-block text-center mt-3">
                             Pastikan pesananmu sudah sesuai sebelum checkout.
